@@ -149,3 +149,21 @@ python3 -m unittest discover -s tests -p test_private_media.py -v
 
 Esses testes conferem o contrato das configurações versionadas; não substituem
 validação de sintaxe pelo Nginx nem verificação de implantação.
+
+## Versão dos proxies e proteção de login
+
+Os proxies usam a imagem oficial Nginx 1.30.8 Alpine, fixada pelo digest
+`sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3`.
+A versão e o digest foram conferidos no registry público em 29/11/2026.
+Ao atualizar, confira os advisories oficiais, escolha a versão compatível,
+atualize o digest nos dois repositórios e valide as configurações antes de publicar.
+
+O proxy TLS externo limita POST de login web, emissão JWT e token OAuth por IP
+real do cliente (10 requisições/minuto, burst de 10, HTTP 429). Outros caminhos
+e GET do formulário não consomem essa zona. A aplicação também aplica limites
+compartilhados por conta/origem; mantenha Redis disponível e ajuste os limites
+à quantidade de usuários. Sem encaminhamento confiável do IP, a origem da
+aplicação pode ser compartilhada pelo proxy; ela não confia em X-Forwarded-For.
+
+As correções locais exigem atualizar os checkouts/configurações de ambas as
+camadas para chegar à produção; não basta reconstruir só o Django.
